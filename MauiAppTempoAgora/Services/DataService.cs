@@ -1,5 +1,6 @@
 ﻿using MauiAppTempoAgora.Models;
 using Newtonsoft.Json.Linq;
+using Microsoft.Maui.Networking;
 
 namespace MauiAppTempoAgora.Services
 {
@@ -7,6 +8,12 @@ namespace MauiAppTempoAgora.Services
     {
         public static async Task<Tempo?> GetPrevisao(string cidade)
         {
+            // Verificação de internet (Correto!)
+            if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+            {
+                throw new Exception("Sem conexão com a internet.");
+            }
+
             Tempo? t = null;
 
             string chave = "d4d1c27145ba572f9738c622b7ac55e9";
@@ -17,20 +24,24 @@ namespace MauiAppTempoAgora.Services
             {
                 HttpResponseMessage resp = await client.GetAsync(url);
 
+                // Verificação de Cidade Não Encontrada (Correto!)
+                if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return null;
+                }
+
                 if (resp.IsSuccessStatusCode)
                 {
+                    // Seu código original de processamento do JSON (Correto!)
                     string json = await resp.Content.ReadAsStringAsync();
-
                     var rascunho = JObject.Parse(json);
-
                     DateTime time = new();
                     DateTime sunrise = time.AddSeconds((double)rascunho["sys"]["sunrise"]).ToLocalTime();
                     DateTime sunset = time.AddSeconds((double)rascunho["sys"]["sunset"]).ToLocalTime();
 
-
                     t = new()
                     {
-                        lat = (double)rascunho["coord"]["lat"], 
+                        lat = (double)rascunho["coord"]["lat"],
                         lon = (double)rascunho["coord"]["lon"],
                         description = (string)rascunho["weather"][0]["description"],
                         main = (string)rascunho["weather"][0]["main"],
@@ -40,9 +51,10 @@ namespace MauiAppTempoAgora.Services
                         speed = (double)rascunho["wind"]["speed"],
                         sunrise = sunrise.ToString(),
                         sunset = sunset.ToString(),
-                    }; //Fecha obj do Tempo
-                } //Fecha if se o status do servidor foi de sucesso
-            } // Fecha laço using
+                        temp = (double)rascunho["main"]["temp"],
+                    };
+                }
+            }
 
             return t;
         }

@@ -12,6 +12,7 @@
         public string? description { get; set; }
         public string? sunrise { get; set; }
         public string? sunset { get; set; }
+        public double temp { get; set; }
     }
 }
 

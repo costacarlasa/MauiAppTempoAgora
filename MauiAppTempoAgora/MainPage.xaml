@@ -7,11 +7,23 @@
         <VerticalStackLayout
             Padding="30,0"
             Spacing="25">
-
+            
             <Entry x:Name="txt_cidade" />
-            <Button Text="Buscar" Clicked="Button_Clicked" />
+            
+            <Button x:Name="btn_previsao"
+                    Text="Buscar Previsão"                     
+                    Clicked="Button_Clicked_Previsao" />
+
+            <Button x:Name="btn_localizacao"
+                    Text="Minha Localização" 
+                    Clicked="Button_Clicked_Localizacao" />
+            
+            
+            <Label x:Name="lbl_coords" />
 
             <Label x:Name="lbl_res" />
+
+            <WebView x:Name="wv_mapa" HeightRequest="500" />
 
         </VerticalStackLayout>
     </ScrollView>
